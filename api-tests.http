@@ -89,3 +89,9 @@ Accept: application/json
 ### 統計頁面 (回傳 HTML)
 GET http://localhost:8080/stats
 Accept: text/html
+
+###
+
+### 統計摘要 API（回傳 JSON）
+GET http://localhost:8080/api/stats
+Accept: application/json
