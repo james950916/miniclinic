@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>醫師 Dashboard</title>
+    <style>
+        .status-BOOKED { color: blue; }
+        .status-COMPLETED { color: green; }
+        .status-CANCELLED { color: red; }
+    </style>
+    <script>
+        function cancelAppointment(btn) {
+            let id = btn.getAttribute('data-id');
+            if (!confirm('確定要取消此掛號嗎？')) return;
+            fetch('/api/appointments/' + id + '/status', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: 'CANCELLED' })
+            }).then(response => {
+                if (response.ok) {
+                    alert('取消成功');
+                    window.location.reload();
+                } else if (response.status === 403) {
+                    alert('無權限修改其他醫師的掛號');
+                } else {
+                    alert('發生錯誤');
+                }
+            });
+        }
+
+        function completeAppointment(btn) {
+            let id = btn.getAttribute('data-id');
+            if (!confirm('確定要將此掛號標記為「看診完成」嗎？')) return;
+            fetch('/api/appointments/' + id + '/status', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: 'COMPLETED' })
+            }).then(response => {
+                if (response.ok) {
+                    alert('看診完成');
+                    window.location.reload();
+                } else if (response.status === 403) {
+                    alert('無權限修改其他醫師的掛號');
+                } else {
+                    alert('發生錯誤');
+                }
+            });
+        }
+    </script>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>歡迎，<span th:text="${doctor.name}"></span> 醫師（<span th:text="${doctor.department}"></span>）</h2>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <a th:href="@{/password}">修改密碼</a>
+            <button type="submit">登出</button>
+        </form>
+    </div>
+    <h3 th:text="|今日掛號：${today}|"></h3>
+    <p th:if="${#lists.isEmpty(appointments)}">今日尚無掛號資料。</p>
+    <table border="1" th:if="${!#lists.isEmpty(appointments)}">
+        <thead>
+            <tr>
+                <th>掛號 ID</th><th>病患姓名</th><th>時段</th><th>狀態</th><th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="appt : ${appointments}">
+                <td th:text="${appt.apptId}"></td>
+                <td th:text="${appt.patient.name}"></td>
+                <td th:text="${appt.timeSlot}"></td>
+                <td th:text="${appt.status}" th:class="${'status-' + appt.status}"></td>
+                <td>
+                    <button th:if="${appt.status == 'BOOKED'}" 
+                            th:data-id="${appt.apptId}" 
+                            onclick="completeAppointment(this)">看診完成</button>
+                    <button th:if="${appt.status == 'BOOKED'}" 
+                            th:data-id="${appt.apptId}" 
+                            onclick="cancelAppointment(this)">取消</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
